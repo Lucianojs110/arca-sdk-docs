@@ -1,0 +1,10 @@
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
