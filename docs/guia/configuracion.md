@@ -1,21 +1,28 @@
 ---
 title: Configuración
-description: Configurá Webso ARCA SDK dentro de tu aplicación PHP, sin modificar el directorio vendor.
+description: Configurá Webso ARCA SDK en aplicaciones PHP y Laravel.
 ---
 
 # Configuración
 
-Una vez instalada la librería mediante Composer, el siguiente paso es crear la configuración dentro de tu propia aplicación.
+Webso ARCA SDK permite configurar los certificados, el contribuyente representado, el entorno y el almacenamiento de tickets.
 
-Webso ARCA SDK no requiere modificar archivos dentro de `vendor`.
+La configuración pertenece a tu aplicación. No es necesario modificar archivos dentro de `vendor`.
 
-La aplicación es responsable de definir la configuración, administrar sus credenciales y proporcionar los parámetros necesarios al inicializar la librería.
+## Parámetros de configuración
 
-Esta guía está orientada a aplicaciones PHP independientes. Si utilizás Laravel, consultá la guía de [integración con Laravel](/guia/laravel).
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| `cuit` | string | Sí | CUIT del contribuyente representado. |
+| `production` | bool | No | Entorno de trabajo. Predeterminado: `false`. |
+| `certificate_path` | string | Sí | Ruta del certificado digital. |
+| `private_key_path` | string | Sí | Ruta de la clave privada. |
+| `private_key_password` | string o null | No | Contraseña de la clave privada. |
+| `storage_path` | string | Sí | Directorio base de almacenamiento. |
 
-## Estructura del proyecto
+## Configuración en PHP
 
-Utilizaremos la estructura preparada durante la instalación:
+### Estructura recomendada
 
 ```text
 mi-aplicacion/
@@ -30,48 +37,27 @@ mi-aplicacion/
 │   └── tickets/
 ├── public/
 ├── vendor/
-│   ├── webso/
-│   │   └── arca-sdk/
-│   └── autoload.php
 ├── test-arca.php
-├── composer.json
-├── composer.lock
-└── .gitignore
+└── composer.json
 ```
 
-Todos los archivos que crearemos pertenecen a tu aplicación.
+### Crear el archivo de configuración
 
-El directorio `vendor` contiene únicamente las dependencias instaladas mediante Composer.
+Desde el directorio raíz de tu aplicación:
 
-::: info Estructura recomendada
-Esta organización es una recomendación, no una estructura obligatoria impuesta por la librería.
+::: code-group
 
-Podés utilizar otros directorios siempre que proporciones las rutas correspondientes en la configuración.
-:::
-
-## Crear el archivo de configuración
-
-Desde el directorio raíz de tu aplicación, creá un archivo llamado `arca.php` dentro del directorio `config`.
-
-### Windows
-
-```powershell
+```powershell [Windows]
 New-Item config/arca.php -ItemType File
 ```
 
-### Linux o macOS
-
-```bash
+```bash [Linux / macOS]
 touch config/arca.php
 ```
 
-### Ubicación del archivo
+:::
 
-```text
-mi-aplicacion/config/arca.php
-```
-
-### Contenido de config/arca.php
+### config/arca.php
 
 ```php
 <?php
@@ -80,16 +66,22 @@ declare(strict_types=1);
 
 $basePath = dirname(__DIR__);
 
+$production = false;
+
+$environment = $production
+    ? 'production'
+    : 'homologation';
+
 return [
     'cuit' => 'TU_CUIT',
 
-    'production' => false,
+    'production' => $production,
 
     'certificate_path' =>
-        $basePath . '/storage/certificates/homologation/certificate.crt',
+        $basePath . "/storage/certificates/{$environment}/certificate.crt",
 
     'private_key_path' =>
-        $basePath . '/storage/certificates/homologation/private.key',
+        $basePath . "/storage/certificates/{$environment}/private.key",
 
     'private_key_password' => null,
 
@@ -97,512 +89,251 @@ return [
 ];
 ```
 
-Reemplazá `TU_CUIT` por la CUIT del contribuyente representado, utilizando exactamente 11 dígitos sin guiones.
+Reemplazá `TU_CUIT` por la CUIT del contribuyente, utilizando 11 dígitos sin guiones.
 
-El archivo devuelve un arreglo PHP que posteriormente será utilizado para inicializar la librería.
+### Inicializar la librería
 
-::: warning Ubicación de la configuración
-El archivo debe estar ubicado en `config/arca.php`, dentro de tu aplicación.
-
-No debe crearse dentro de `vendor/webso/arca-sdk`.
-:::
-
-## Parámetros de configuración
-
-| Parámetro | Tipo | Obligatorio | Descripción |
-| --- | --- | --- | --- |
-| `cuit` | string | Sí | CUIT del contribuyente representado. |
-| `production` | bool | No | Entorno de trabajo. |
-| `certificate_path` | string | Sí | Ruta del certificado digital. |
-| `private_key_path` | string | Sí | Ruta de la clave privada. |
-| `private_key_password` | string o null | No | Contraseña de la clave privada. |
-| `storage_path` | string | Sí | Directorio base de almacenamiento. |
-
-### CUIT
-
-Identifica al contribuyente representado ante ARCA.
-
-Dentro de `config/arca.php`, configurá:
-
-```php
-'cuit' => 'TU_CUIT',
-```
-
-El valor debe contener exactamente 11 dígitos.
-
-La CUIT representada debe contar con las autorizaciones correspondientes para utilizar los servicios web solicitados.
-
-### Entorno de trabajo
-
-Dentro de `config/arca.php`, el parámetro `production` determina el entorno utilizado.
-
-```php
-'production' => false,
-```
-
-| Valor | Entorno |
-| --- | --- |
-| `false` | Homologación |
-| `true` | Producción |
-
-El valor predeterminado es `false`.
-
-::: danger Producción
-Los comprobantes autorizados en producción tienen validez fiscal.
-
-Durante el desarrollo y las pruebas de integración, mantené este parámetro en `false`.
-:::
-
-### Certificado digital
-
-El parámetro `certificate_path` indica la ubicación del certificado emitido por ARCA.
-
-```php
-'certificate_path' =>
-    $basePath . '/storage/certificates/homologation/certificate.crt',
-```
-
-Con esta configuración, el archivo deberá estar ubicado en:
-
-```text
-mi-aplicacion/storage/certificates/homologation/certificate.crt
-```
-
-El certificado debe estar en formato PEM, independientemente de la extensión utilizada.
-
-### Clave privada
-
-El parámetro `private_key_path` indica la ubicación de la clave privada correspondiente al certificado.
-
-```php
-'private_key_path' =>
-    $basePath . '/storage/certificates/homologation/private.key',
-```
-
-El archivo deberá estar ubicado en:
-
-```text
-mi-aplicacion/storage/certificates/homologation/private.key
-```
-
-La clave privada debe corresponder al certificado digital utilizado.
-
-Si todavía no disponés de estos archivos, consultá la guía de [certificados digitales](/guia/certificados).
-
-### Contraseña de la clave privada
-
-Si la clave privada no está protegida mediante una contraseña, utilizá:
-
-```php
-'private_key_password' => null,
-```
-
-Si está protegida, proporcioná la contraseña mediante un mecanismo seguro de configuración.
-
-Por ejemplo, utilizando una variable de entorno:
-
-```php
-'private_key_password' =>
-    getenv('ARCA_PRIVATE_KEY_PASSWORD') ?: null,
-```
-
-No almacenes contraseñas reales en archivos versionados.
-
-### Directorio de almacenamiento
-
-El parámetro `storage_path` define el directorio base utilizado por la librería.
-
-```php
-'storage_path' => $basePath . '/storage',
-```
-
-En nuestro ejemplo corresponde a:
-
-```text
-mi-aplicacion/storage/
-```
-
-La librería organiza automáticamente los tickets de acceso según el entorno:
-
-```text
-storage/
-└── tickets/
-    ├── homologation/
-    └── production/
-```
-
-No es necesario crear manualmente los archivos de tickets.
-
-La aplicación debe disponer de permisos suficientes para crear, leer y escribir en los directorios correspondientes.
-
-En sistemas Unix, los directorios de tickets deben tener permisos restrictivos y pertenecer al usuario que ejecuta PHP.
-
-## ¿Por qué utilizamos dirname(__DIR__)?
-
-El archivo de configuración está ubicado dentro del directorio `config`.
-
-Por lo tanto, dentro de `config/arca.php`:
-
-```php
-__DIR__
-```
-
-Hace referencia a:
-
-```text
-mi-aplicacion/config/
-```
-
-Mientras que:
-
-```php
-dirname(__DIR__)
-```
-
-Hace referencia al directorio raíz:
-
-```text
-mi-aplicacion/
-```
-
-Esto permite construir correctamente las rutas hacia los certificados y el almacenamiento, independientemente del directorio desde el cual se ejecute PHP.
-
-## Inicializar Webso ARCA SDK
-
-Durante la instalación creamos un archivo llamado `test-arca.php` para comprobar que Composer pudiera cargar la librería.
-
-Ahora vamos a reemplazar su contenido para cargar nuestra configuración e inicializar Webso ARCA SDK.
-
-### Ubicación del archivo
-
-```text
-mi-aplicacion/test-arca.php
-```
-
-Este archivo debe estar en el directorio raíz de tu aplicación, junto a `composer.json`.
-
-### Contenido de test-arca.php
+En el archivo `test-arca.php`, ubicado en la raíz de tu aplicación:
 
 ```php
 <?php
 
-declare(strict_types=1);
-
 require_once __DIR__ . '/vendor/autoload.php';
 
 use Webso\Arca\Arca;
-use Webso\Arca\Exceptions\ArcaException;
 
-try {
-    $config = require __DIR__ . '/config/arca.php';
+$config = require __DIR__ . '/config/arca.php';
 
-    $arca = new Arca($config);
+$arca = new Arca($config);
 
-    echo 'Webso ARCA SDK configurado correctamente.' . PHP_EOL;
-
-    echo 'CUIT: ' . $arca->cuit() . PHP_EOL;
-
-    echo 'Entorno: ' . $arca->environment() . PHP_EOL;
-
-} catch (ArcaException $exception) {
-    echo 'Error: ' . $exception->getMessage() . PHP_EOL;
-
-    exit(1);
-}
+echo $arca->cuit() . PHP_EOL;
+echo $arca->environment() . PHP_EOL;
 ```
 
-### Ejecutar la prueba
-
-Desde el directorio raíz de tu aplicación:
+Ejecutá:
 
 ```bash
 php test-arca.php
 ```
 
-### Resultado esperado
+## Configuración en Laravel
 
-```text
-Webso ARCA SDK configurado correctamente.
-CUIT: [CUIT configurada]
-Entorno: homologation
-```
+En Laravel utilizaremos el archivo `.env` para definir los parámetros de configuración y el directorio privado de almacenamiento para proteger los certificados.
 
-El resultado mostrará la CUIT que hayas configurado.
-
-::: info Alcance de la prueba
-Esta prueba comprueba que la configuración pueda cargarse y que la librería pueda inicializarse.
-
-Todavía no realiza una autenticación ante ARCA, no verifica completamente los certificados y no emite comprobantes.
-:::
-
-## ¿Cómo funciona la configuración?
-
-El proceso de inicialización es el siguiente:
-
-```text
-test-arca.php
-      │
-      ├── vendor/autoload.php
-      │
-      ├── config/arca.php
-      │
-      ▼
-new Arca($config)
-      │
-      ▼
-Webso ARCA SDK
-```
-
-La aplicación carga el archivo de configuración:
-
-```php
-$config = require __DIR__ . '/config/arca.php';
-```
-
-Y proporciona su contenido a la librería:
-
-```php
-$arca = new Arca($config);
-```
-
-Webso ARCA SDK no busca automáticamente el archivo `config/arca.php`.
-
-La ubicación y el mecanismo de carga son responsabilidad de la aplicación.
-
-## Consultar la configuración
-
-Los siguientes ejemplos pueden incorporarse al archivo `test-arca.php`, después de inicializar la variable `$arca`.
-
-### Obtener la CUIT
-
-```php
-echo $arca->cuit();
-```
-
-### Obtener el entorno
-
-```php
-echo $arca->environment();
-```
-
-Valores posibles:
-
-```text
-homologation
-production
-```
-
-### Comprobar si utiliza homologación
-
-```php
-if ($arca->isHomologation()) {
-    echo 'Entorno de homologación';
-}
-```
-
-### Comprobar si utiliza producción
-
-```php
-if ($arca->isProduction()) {
-    echo 'Entorno de producción';
-}
-```
-
-### Obtener el objeto de configuración
-
-```php
-$config = $arca->config();
-```
-
-## Configuración avanzada
-
-Además de utilizar un arreglo PHP, la librería permite trabajar directamente con la clase `ArcaConfig`.
-
-Esta alternativa es opcional y no requiere modificar el archivo `config/arca.php`.
-
-### Ubicación del ejemplo
-
-```text
-mi-aplicacion/test-arca.php
-```
-
-### Inicializar mediante ArcaConfig
-
-Podés reemplazar el contenido de `test-arca.php` por:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-require_once __DIR__ . '/vendor/autoload.php';
-
-use Webso\Arca\Arca;
-use Webso\Arca\Configuration\ArcaConfig;
-
-$data = require __DIR__ . '/config/arca.php';
-
-$config = ArcaConfig::fromArray($data);
-
-$arca = new Arca($config);
-
-echo $arca->environment() . PHP_EOL;
-```
-
-La clase `ArcaConfig` es inmutable.
-
-Una vez creada, sus propiedades no pueden modificarse.
-
-Ambas formas de inicialización son válidas:
-
-```php
-$arca = new Arca($data);
-```
-
-```php
-$arca = new Arca($config);
-```
-
-No es necesario utilizar ambas simultáneamente.
-
-## Configuración para múltiples contribuyentes
-
-Si tu aplicación administra diferentes empresas o contribuyentes, podés utilizar archivos de configuración independientes.
-
-Por ejemplo:
+### Estructura recomendada
 
 ```text
 mi-aplicacion/
+├── app/
 ├── config/
-│   ├── arca-empresa-a.php
-│   └── arca-empresa-b.php
+│   └── arca.php
 ├── storage/
-│   ├── empresa-a/
-│   │   ├── certificates/
-│   │   └── tickets/
-│   └── empresa-b/
-│       ├── certificates/
-│       └── tickets/
-└── vendor/
+│   └── app/
+│       └── private/
+│           └── arca/
+│               ├── certificates/
+│               │   ├── homologation/
+│               │   │   ├── certificate.crt
+│               │   │   └── private.key
+│               │   └── production/
+│               └── tickets/
+├── .env
+└── composer.json
 ```
 
-Cada archivo debe devolver su propio arreglo de configuración, indicando la CUIT, las rutas de los certificados y el directorio de almacenamiento correspondiente.
+### Variables de entorno
 
-Desde un archivo PHP ubicado en la raíz de la aplicación, podés inicializar las instancias de la siguiente manera:
+Agregá las siguientes variables al archivo `.env` de tu aplicación Laravel:
+
+```dotenv
+ARCA_CUIT=TU_CUIT
+ARCA_PRODUCTION=false
+ARCA_PRIVATE_KEY_PASSWORD=
+```
+
+### Crear los directorios
+
+Desde el directorio raíz de Laravel:
+
+::: code-group
+
+```powershell [Windows]
+New-Item -ItemType Directory -Force -Path storage/app/private/arca/certificates/homologation, storage/app/private/arca/certificates/production
+```
+
+```bash [Linux / macOS]
+mkdir -p storage/app/private/arca/certificates/{homologation,production}
+```
+
+:::
+
+### Crear el archivo de configuración
+
+::: code-group
+
+```powershell [Windows]
+New-Item config/arca.php -ItemType File
+```
+
+```bash [Linux / macOS]
+touch config/arca.php
+```
+
+:::
+
+### config/arca.php
 
 ```php
 <?php
 
-require_once __DIR__ . '/vendor/autoload.php';
+$production = env('ARCA_PRODUCTION', false);
 
+$environment = $production
+    ? 'production'
+    : 'homologation';
+
+$storagePath = storage_path('app/private/arca');
+
+$password = env('ARCA_PRIVATE_KEY_PASSWORD');
+
+return [
+    'cuit' => (string) env('ARCA_CUIT', ''),
+
+    'production' => $production,
+
+    'certificate_path' =>
+        $storagePath . "/certificates/{$environment}/certificate.crt",
+
+    'private_key_path' =>
+        $storagePath . "/certificates/{$environment}/private.key",
+
+    'private_key_password' =>
+        $password === null || $password === ''
+            ? null
+            : (string) $password,
+
+    'storage_path' => $storagePath,
+];
+```
+
+### Limpiar la caché de configuración
+
+```bash
+php artisan config:clear
+```
+
+### Inicializar la librería
+
+Desde cualquier controlador, servicio, componente Livewire o comando Artisan:
+
+```php
 use Webso\Arca\Arca;
 
-$configEmpresaA = require __DIR__ . '/config/arca-empresa-a.php';
+$arca = new Arca(config('arca'));
+```
 
-$configEmpresaB = require __DIR__ . '/config/arca-empresa-b.php';
+No es necesario cargar manualmente `vendor/autoload.php`, ya que Laravel se encarga de hacerlo.
 
+### Probar la configuración
+
+Ejecutá:
+
+```bash
+php artisan tinker
+```
+
+Dentro de Tinker:
+
+```php
+$arca = new \Webso\Arca\Arca(config('arca'));
+
+$arca->cuit();
+
+$arca->environment();
+```
+
+El entorno esperado es:
+
+```text
+homologation
+```
+
+::: info Alcance de la prueba
+Esta prueba verifica la inicialización del SDK. No realiza una autenticación ante ARCA ni emite comprobantes.
+:::
+
+Para registrar la librería en el contenedor de servicios y utilizar inyección de dependencias, consultá la guía de [integración con Laravel](/guia/laravel).
+
+## Entornos disponibles
+
+| Valor de production | Entorno |
+| --- | --- |
+| `false` | Homologación |
+| `true` | Producción |
+
+Cada entorno requiere sus propios certificados y autorizaciones.
+
+::: danger Producción
+Los comprobantes autorizados en producción tienen validez fiscal.
+
+Durante el desarrollo, mantené `production` en `false`.
+:::
+
+## Consultar la configuración
+
+Una vez inicializada la instancia, los siguientes métodos funcionan tanto en PHP como en Laravel.
+
+```php
+$arca->cuit();
+
+$arca->environment();
+
+$arca->isHomologation();
+
+$arca->isProduction();
+
+$arca->config();
+```
+
+## Almacenamiento de tickets
+
+La librería crea automáticamente los directorios necesarios para almacenar los tickets.
+
+```text
+storage_path/
+└── tickets/
+    ├── homologation/
+    └── production/
+```
+
+El usuario que ejecuta PHP debe tener permisos de lectura y escritura sobre los directorios correspondientes.
+
+No es necesario crear manualmente los archivos de tickets.
+
+## Configuración para múltiples contribuyentes
+
+Podés inicializar diferentes instancias del SDK proporcionando una configuración independiente para cada contribuyente.
+
+```php
 $empresaA = new Arca($configEmpresaA);
 
 $empresaB = new Arca($configEmpresaB);
 ```
 
-::: warning Aislamiento
-Utilizá directorios de almacenamiento independientes para cada contribuyente representado.
+Cada configuración debe identificar la CUIT representada, los certificados correspondientes y el almacenamiento de tickets.
 
-Esto evita compartir accidentalmente credenciales y tickets entre empresas.
-:::
+Evitá duplicar el almacenamiento de tickets para un mismo certificado, servicio y entorno, ya que podría generar solicitudes de autenticación innecesarias.
 
-## Manejo de errores
+## Seguridad
 
-Los errores de configuración se informan mediante excepciones tipadas.
+- No almacenes certificados ni claves privadas dentro de `public`.
+- No modifiques archivos dentro de `vendor`.
+- No publiques credenciales reales en Git.
+- Protegé los directorios de almacenamiento.
+- Utilizá certificados independientes para cada entorno.
 
-Algunos ejemplos son:
-
-| Situación | Excepción |
-| --- | --- |
-| CUIT con formato inválido | `ValidationException` |
-| Parámetro obligatorio faltante | `ValidationException` |
-| Tipo de configuración incorrecto | `ValidationException` |
-| Certificado inexistente al utilizarlo | `CertificateException` |
-| Error de almacenamiento | `StorageException` |
-
-La referencia completa de excepciones se encuentra disponible en la sección de [excepciones](/referencia/excepciones).
-
-## Proteger los archivos privados
-
-Si utilizás Git, creá o modificá el archivo `.gitignore` ubicado en la raíz de tu aplicación.
-
-### Ubicación del archivo
-
-```text
-mi-aplicacion/.gitignore
-```
-
-### Contenido recomendado
-
-```gitignore
-/vendor/
-/storage/
-
-/config/arca.php
-/config/arca-empresa-*.php
-
-.env
-.env.*
-!.env.example
-
-*.key
-*.crt
-*.pem
-*.cer
-*.csr
-*.p12
-*.pfx
-*.p7b
-*.p7m
-```
-
-Si necesitás compartir la estructura de configuración con otros desarrolladores, podés crear un archivo de ejemplo sin credenciales reales:
-
-```text
-config/arca.example.php
-```
-
-Este archivo puede contener los nombres de los parámetros y valores de referencia, pero nunca claves privadas, contraseñas o tickets reales.
-
-## Seguridad del servidor web
-
-Si tu aplicación utiliza Apache o Nginx, el directorio público debe apuntar exclusivamente a:
-
-```text
-mi-aplicacion/public/
-```
-
-Los siguientes directorios deben permanecer fuera del acceso público:
-
-```text
-config/
-storage/
-vendor/
-```
-
-El archivo `test-arca.php` también debe permanecer fuera del directorio público.
-
-Las pruebas de integración se ejecutarán desde la terminal.
-
-## Buenas prácticas
-
-- Mantené la configuración fuera de `vendor`.
-- Separá los certificados de homologación y producción.
-- Protegé las claves privadas mediante permisos restrictivos.
-- No publiques credenciales en repositorios Git.
-- No registres tokens, firmas ni claves privadas en archivos de log.
-- No elimines tickets vigentes innecesariamente.
-- No deshabilites la validación de certificados TLS.
-- Mantené sincronizada la fecha y hora del servidor.
+Consultá la guía de [seguridad](/referencia/seguridad).
 
 ## Siguiente paso
 
-Una vez creada la configuración de tu aplicación, continuá con la guía de [certificados digitales](/guia/certificados).
-
-Allí aprenderás a generar las credenciales necesarias, obtener el certificado emitido por ARCA y ubicar los archivos dentro del directorio `storage/certificates` de tu aplicación.
+Continuá con la guía de [certificados digitales](/guia/certificados).
