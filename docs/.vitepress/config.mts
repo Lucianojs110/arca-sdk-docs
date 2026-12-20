@@ -8,6 +8,8 @@ export default defineConfig({
   description:
     'Librería PHP de código abierto para integrar los servicios de facturación electrónica de ARCA en Argentina.',
 
+  base: '/sdk-docs/',
+
   cleanUrls: true,
 
   appearance: true,
@@ -36,7 +38,7 @@ export default defineConfig({
         items: [
           {
             text: 'Sitio web',
-            link: 'https://webso.com.ar'
+            link: 'https://webso.cloudbanner.online'
           },
           {
             text: 'Repositorio GitHub',
