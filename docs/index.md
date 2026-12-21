@@ -14,7 +14,7 @@ hero:
       link: https://github.com/Lucianojs110/arca-sdk
     - theme: alt
       text: Contactar con Webso
-      link: "#contacto"
+      link: https://wa.me/5493454163356
 
 features:
   - icon: 🧾
@@ -44,37 +44,35 @@ features:
 
 ## Repositorio oficial
 
-Webso ARCA SDK es un proyecto de código abierto desarrollado
-y mantenido por Webso.
+Webso ARCA SDK es un proyecto de código abierto desarrollado y mantenido por Webso.
 
 - [Repositorio en GitHub](https://github.com/Lucianojs110/arca-sdk)
 - [Paquete en Packagist](https://packagist.org/packages/webso/arca-sdk)
 - [Reportar errores o sugerencias](https://github.com/Lucianojs110/arca-sdk/issues)
 
+## Soporte e integraciones
+
+¿Necesitás integrar la facturación electrónica en tu sistema o desarrollar una solución personalizada?
+
+En Webso desarrollamos soluciones tecnológicas adaptadas a las necesidades de cada empresa.
+
+También podés consultarnos por nuestra API REST para integrar los servicios de ARCA en aplicaciones desarrolladas con otros lenguajes de programación.
+
 ## Contacto
 
-¿Necesitás integrar la facturación electrónica en tu sistema?
-¿Buscás asesoramiento técnico o una solución personalizada?
+- **WhatsApp:** [+54 9 3454 16-3356](https://wa.me/5493454163356)
+- **Correo electrónico:** [lucianojs110@gmail.com](mailto:lucianojs110@gmail.com)
+- **Sitio web:** [webso.online](https://webso.online/)
 
-En Webso desarrollamos soluciones tecnológicas adaptadas
-a las necesidades de cada empresa.
+## Redes sociales
 
-También podés consultarnos por nuestra solución API REST
-para integrar los servicios de ARCA desde otros lenguajes
-de programación.
+Seguinos para conocer nuestros desarrollos, novedades y soluciones tecnológicas.
 
-- **WhatsApp:** [Contactar con Webso](https://wa.me/NUMERO)
-- **Correo electrónico:** [Enviar consulta](mailto:CORREO)
-- **Sitio web:** [Webso](URL_WEB)
-
-## Seguinos en nuestras redes
-
-Conocé nuestros desarrollos, novedades y soluciones tecnológicas.
-
-- [Instagram](URL_INSTAGRAM)
-- [Facebook](URL_FACEBOOK)
-- [LinkedIn](URL_LINKEDIN)
+- [Instagram — @webso.agency](https://www.instagram.com/webso.agency/)
+- [Facebook — Webso](https://www.facebook.com/profile.php?id=100092103879572)
 
 ---
 
-Desarrollado y mantenido por **Webso** · Licencia MIT.
+Desarrollado y mantenido por [Webso](https://webso.online/).
+
+Software de código abierto bajo licencia MIT.
